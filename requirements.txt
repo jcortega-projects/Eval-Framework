@@ -1,0 +1,9 @@
+requests
+openai
+python-dotenv
+pyyaml
+fire
+numpy
+pandas
+matplotlib
+jupyter

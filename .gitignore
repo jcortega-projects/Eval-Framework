@@ -1,0 +1,22 @@
+__pycache__/
+# Environments
+.env
+.venv
+# GGUF models (shared by both stages)
+/models
+
+# Stage I outputs
+/stage_1/results
+/stage_1/reports
+
+# Stage II outputs
+/stage_2/transcripts
+/stage_2/reports
+
+# Personal notebooks / scratch
+/stage_1/testing
+/stage_2/testing
+/stage_2/adapters/adapter_testing.ipynb
+
+/stage_2/upstream
+.DS_Store
