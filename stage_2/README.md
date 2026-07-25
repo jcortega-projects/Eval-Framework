@@ -1,6 +1,6 @@
 # Stage II — Absolute Evaluation Framework
 
-Built on a fork of [navidmdn/ESC-Judge](https://github.com/navidmdn/ESC-Judge), adapted for absolute (non-pairwise) evaluation of local LLM configurations as emotional support dialogue agents.
+Absolute (non-pairwise) evaluation of local LLM configurations as emotional support dialogue agents. Evaluation design based on [ESC-Judge](https://github.com/navidmdn/ESC-Judge).
 
 ## Purpose
 
@@ -11,10 +11,10 @@ This is Stage II of a two-stage pipeline for selecting a local LLM configuration
 
 The candidate configurations are local LLM setups that passed Stage I screening — they may differ in model family, size, or quantization level. The research question is how these configurations compare in emotional support dialogue quality across turns.
 
-## Key differences from upstream ESC-Judge
+## Differences from ESC-Judge
 
-| Upstream | This fork |
-|----------|-----------|
+| ESC-Judge | This project |
+|-----------|--------------|
 | Pairwise comparison (Model A vs. B) | Absolute 1–5 scoring per conversation |
 | Quadratic cost in number of candidates | Linear cost |
 | Conversation-level judgments only | Per-turn scored records |
@@ -72,7 +72,6 @@ data/
     supporter_social_companion.txt   # Supporter system prompt
     seeker_template.txt              # Seeker prompt template ({description} placeholder)
   roles-v1.json           # Persona scenarios (one JSON object per line)
-upstream/                 # Inherited ESC-Judge code, kept for reference
 transcripts/              # Generated conversations (gitignored)
   {config_id}/
     {scenario_id}_rep{N}.json
@@ -176,6 +175,5 @@ If you use this framework, please also cite the original work:
 
 ## See also
 
-- [../CHANGELOG.md](../CHANGELOG.md) — detailed log of all modifications relative to upstream
 - [../README.md](../README.md) — overview of both stages
 - [../stage_1/README.md](../stage_1/README.md) — hardware screening stage

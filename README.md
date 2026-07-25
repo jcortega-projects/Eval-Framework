@@ -59,10 +59,8 @@ stage_2/                  # Dialogue quality evaluation
   aggregate.py
   config.yaml
   data/                   # Prompts and persona scenarios
-  upstream/               # Inherited ESC-Judge code, kept for reference
   transcripts/  reports/  # (gitignored)
 README.md
-CHANGELOG.md
 ```
 
 ## Requirements

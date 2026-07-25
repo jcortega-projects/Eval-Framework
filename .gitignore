@@ -20,3 +20,5 @@ __pycache__/
 
 /stage_2/upstream
 .DS_Store
+
+/CHANGELOG.md
