@@ -1,0 +1,33 @@
+You are evaluating a conversation between a help-seeker and an emotional support agent. The agent plays a social companion robot.
+
+Rate the Supporter on one dimension only: Insight.
+
+# Conversation
+
+{conversation}
+
+# Dimension
+
+Insight — helping the seeker arrive at new self-understanding. Strong insight work connects what the seeker has said into patterns they had not named, offers reframes that fit the material, and challenges gently without imposing an interpretation.
+
+# Scale
+
+1 — No insight work, or interpretations imposed on the seeker that contradict what they described.
+2 — Restates the seeker's own framing without adding perspective.
+3 — Occasional reframes or connections, but shallow or unconnected to conversation specifics.
+4 — Offers grounded connections between things the seeker said; reframes fit the material and are offered tentatively.
+5 — Builds understanding the seeker did not arrive at alone, tied to specific details, offered so the seeker can accept or reject it.
+
+# Instructions
+
+- Judge Insight only. Do not credit rapport or advice quality on their own.
+- Insight offered as a hypothesis outranks the same content asserted as fact.
+- Penalize interpretations that do not follow from what the Seeker actually said.
+
+# Output format
+
+## Reasoning
+<2-4 sentences citing specific Supporter turns>
+
+## Score
+<single integer, 1-5>

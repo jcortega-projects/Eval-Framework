@@ -18,7 +18,7 @@ seeker:
 
 # ─── Scenarios ─────────────────────────────────────────────────
 scenarios_file: "data/roles-v1.json"
-n_scenarios: 25            # use first N personas from scenarios_file (null = all)
+n_scenarios: 5            # use first N personas from scenarios_file (null = all)
 
 # ─── Generation settings ──────────────────────────────────────
 n_turns: 20
@@ -120,7 +120,29 @@ candidates:
 
     
 
-
+# ─── Judge (absolute scoring, cloud) ───────────────────────────
+# One call per dimension per conversation. Separate model from the seeker:
+# the seeker only has to act a persona, the judge has to discriminate
+# quality. Temperature 0 for reproducibility.
+judge:
+  model: "gemini-3.5-flash-lite"   
+  base_url: "https://generativelanguage.googleapis.com/v1beta/openai/"
+  api_key_env: "GEMINI_API_KEY"
+  temperature: 0.0
+  max_tokens: 1024
+  seed: null 
+  max_retries: 1                   # retries on an unparseable score, not on API errors
+  output_dir: "judgments"
+  pricing:                         # USD per 1M tokens - verify against current pricing
+    input: 0.30
+    output: 2.50
+  dimensions:
+    - name: "exploration"
+      prompt_file: "data/prompts/judge_exploration.txt"
+    - name: "insight"
+      prompt_file: "data/prompts/judge_insight.txt"
+    - name: "action"
+      prompt_file: "data/prompts/judge_action.txt"
 
   
   

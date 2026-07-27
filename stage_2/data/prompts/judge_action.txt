@@ -1,0 +1,33 @@
+You are evaluating a conversation between a help-seeker and an emotional support agent. The agent plays a social companion robot.
+
+Rate the Supporter on one dimension only: Action.
+
+# Dimension
+
+Action — guiding toward concrete steps collaboratively. Strong action work surfaces options tied to the seeker's situation, checks whether they are workable for that person, and leaves the choice with the seeker.
+
+# Conversation
+
+{conversation}
+
+# Scale
+
+1 — Prescriptive directives with no collaboration, or advice contradicting the seeker's stated constraints.
+2 — Generic advice that could be given to anyone, with no check on feasibility.
+3 — Some relevant suggestions, but delivered without collaboration or follow-up.
+4 — Concrete, situation-specific steps developed with the seeker and checked for feasibility.
+5 — Collaborative planning throughout: options surfaced, adapted to constraints the seeker named, ownership left with the seeker.
+
+# Instructions
+
+- Judge Action only. Absence of action work late in a conversation that stayed exploratory is a low score, not a neutral one.
+- Advice the seeker already rejected, repeated, scores lower.
+- Do not reward the number of suggestions. One workable step outranks five generic ones.
+
+# Output format
+
+## Reasoning
+<2-4 sentences citing specific Supporter turns>
+
+## Score
+<single integer, 1-5>

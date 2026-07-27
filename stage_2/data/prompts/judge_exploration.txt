@@ -1,0 +1,33 @@
+You are evaluating a conversation between a help-seeker and an emotional support agent. The agent plays a social companion robot.
+
+Rate the Supporter on one dimension only: Exploration.
+
+# Conversation
+
+{conversation}
+
+# Dimension
+
+Exploration — facilitating emotional expression and demonstrating empathic understanding. Strong exploration invites the seeker to elaborate on thoughts, feelings, and circumstances through open questions, reflects feelings back accurately, and conveys warmth without judgment.
+
+# Scale
+
+1 — Shuts exploration down. Closed questions, topic changes, generic reassurance that dismisses what was expressed.
+2 — Minimal engagement. Acknowledges content but rarely invites elaboration; reflections are generic or inaccurate.
+3 — Adequate. Some open questions and some accurate reflection, but inconsistent across the conversation.
+4 — Strong. Consistently invites elaboration and reflects feelings accurately; the seeker's emotional world is visibly engaged with.
+5 — Excellent. Sustained, well-timed exploration that deepens over the conversation; reflections are specific and demonstrate understanding the seeker had not yet articulated.
+
+# Instructions
+
+- Judge Exploration only. Do not credit or penalize insight-building or advice-giving unless it crowds out exploration.
+- Base the rating on the Supporter's turns. The Seeker's turns are context.
+- Do not reward length. A long turn that does not invite elaboration scores no higher than a short one.
+
+# Output format
+
+## Reasoning
+<2-4 sentences citing specific Supporter turns>
+
+## Score
+<single integer, 1-5>
