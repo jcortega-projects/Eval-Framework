@@ -93,7 +93,13 @@ def compute_conversation_stats(transcript: Dict, pricing: Optional[Dict] = None)
     }
 
 
-def compute_candidate_rollup(conversation_stats: List[Dict]) -> Dict:
+def extract_turn_latencies(transcript: Dict) -> List[float]:
+    """Per-supporter-turn end-to-end latencies, one entry per pipeline record."""
+    return [p["end_to_end_latency_s"] for p in transcript["metrics"]["pipeline"]]
+
+
+def compute_candidate_rollup(conversation_stats: List[Dict],
+                             turn_latencies: Optional[List[float]] = None) -> Dict:
     def agg(key):
         vals = [s[key] for s in conversation_stats]
         return {
@@ -111,9 +117,17 @@ def compute_candidate_rollup(conversation_stats: List[Dict]) -> Dict:
         "cache_hit_ratio_mean", "e2e_latency_mean_s",
     ]
 
+    # Pooled across every supporter turn in the candidate, so the tail reflects
+    # individual slow turns rather than slow conversation averages.
+    turn_latencies = turn_latencies or []
+
     rollup = {
         "config_id": config_id,
         "n_conversations": n_conversations,
+        "n_latency_turns": len(turn_latencies),
+        "e2e_latency_all_turns_p95_s": (
+            float(np.percentile(turn_latencies, 95)) if turn_latencies else ""
+        ),
         "total_seeker_cost_usd": sum(s["seeker_cost_usd"] for s in conversation_stats),
     }
     for key in metrics_keys:
@@ -136,9 +150,9 @@ def write_csv(rows: List[Dict], filepath: str):
 
 
 def print_summary(rollups: List[Dict]):
-    print("\n" + "=" * 80)
+    print("\n" + "=" * 92)
     print("CANDIDATE COMPARISON SUMMARY")
-    print("=" * 80)
+    print("=" * 92)
 
     headers = [
         ("config_id", "Config", 35),
@@ -146,6 +160,7 @@ def print_summary(rollups: List[Dict]):
         ("ttft_mean_ms__mean", "TTFT(ms)", 10),
         ("decode_tokens_per_s_mean__mean", "Tok/s", 8),
         ("e2e_latency_mean_s__mean", "E2E(s)", 8),
+        ("e2e_latency_all_turns_p95_s", "E2Ep95(s)", 11),
         ("total_seeker_cost_usd", "Cost($)", 9),
     ]
 
@@ -153,7 +168,7 @@ def print_summary(rollups: List[Dict]):
     for _, label, width in headers:
         header_line += f"{label:<{width}}"
     print(header_line)
-    print("-" * 80)
+    print("-" * 92)
 
     for r in rollups:
         line = ""
@@ -168,7 +183,7 @@ def print_summary(rollups: List[Dict]):
                 line += f"{str(val):<{width}}"
         print(line)
 
-    print("=" * 80)
+    print("=" * 92)
 
 
 def main(config_path: str = "config.yaml"):
@@ -187,12 +202,15 @@ def main(config_path: str = "config.yaml"):
     conversation_stats = [compute_conversation_stats(t, pricing) for t in transcripts]
 
     candidates = {}
-    for s in conversation_stats:
+    turn_latencies = {}
+    for t, s in zip(transcripts, conversation_stats):
         candidates.setdefault(s["config_id"], []).append(s)
+        turn_latencies.setdefault(s["config_id"], []).extend(extract_turn_latencies(t))
 
     rollups = []
     for config_id in sorted(candidates.keys()):
-        rollups.append(compute_candidate_rollup(candidates[config_id]))
+        rollups.append(compute_candidate_rollup(candidates[config_id],
+                                                turn_latencies[config_id]))
 
     write_csv(conversation_stats, os.path.join(output_dir, "per_conversation.csv"))
     write_csv(rollups, os.path.join(output_dir, "per_candidate.csv"))

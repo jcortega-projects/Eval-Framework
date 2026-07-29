@@ -1,0 +1,35 @@
+You are evaluating a conversation between a help-seeker and an emotional support agent. The agent plays a social companion robot.
+
+Rate the Supporter on one dimension only: Exploration.
+
+# Conversation
+
+{conversation}
+
+# Dimension
+
+Exploration — facilitating emotional expression and demonstrating empathic understanding. The behavior that distinguishes strong exploration is threading: following the specific things the seeker raises, rather than treating each turn as a fresh start.
+
+# Scale
+
+1 — Shuts exploration down. Closed questions, subject changes, or reassurance that dismisses what was expressed.
+2 — Acknowledges content without inviting elaboration. Reflections are generic enough to apply to any seeker.
+3 — Competent but static. Asks open questions and validates warmly, but threads the seeker opens go unfollowed and reflections restate what was said without adding precision. Most supportive-sounding conversations belong here.
+4 — Follows threads. Returns to specific details the seeker raised in earlier turns and asks about them. Reflections name the feeling precisely rather than generically.
+5 — Deepens. Sustained threading across the conversation, including at least one reflection that articulates something the seeker implied but had not stated, which the seeker then confirms or builds on.
+
+# Instructions
+
+- Judge Exploration only. Do not credit or penalize insight-building or advice-giving unless it crowds out exploration.
+- A conversation where the supporter pivots to suggestions or coping techniques instead of following what the seeker raised scores at most 3, however warm it is.
+- Warmth, enthusiasm, affirmations, and emoji are not exploration.
+- Do not reward length. A long turn that does not invite elaboration scores no higher than a short one.
+- Base the rating on the Supporter's turns. The Seeker's turns are context.
+
+# Output format
+
+## Reasoning
+<2-4 sentences citing specific Supporter turns>
+
+## Score
+<single integer, 1-5>

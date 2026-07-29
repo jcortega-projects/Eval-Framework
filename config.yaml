@@ -18,7 +18,7 @@ seeker:
 
 # ─── Scenarios ─────────────────────────────────────────────────
 scenarios_file: "data/roles-v1.json"
-n_scenarios: 5            # use first N personas from scenarios_file (null = all)
+n_scenarios: 25            # use first N personas from scenarios_file (null = all)
 
 # ─── Generation settings ──────────────────────────────────────
 n_turns: 20
@@ -32,6 +32,17 @@ pipeline_estimates:
   stt_s: 0.85
   tts_s: .3
 
+# ─── Deployment constraints ────────────────────────────────────
+# Researchers define the acceptance criteria for their target robot.
+# The framework compares each candidate against these values during analysis.
+# This does not affect inference or judging; it only determines deployment
+# suitability in the generated reports and visualizations.
+deployment_constraints:
+  latency:
+    metric: "e2e_latency_all_turns_p95_s"
+    statistic: "p95"
+    max_s: 3.0
+
 # ─── Candidate configurations ─────────────────────────────────
 # Each entry is one model config to evaluate.
 # The harness runs them sequentially: start server → run all
@@ -39,7 +50,7 @@ pipeline_estimates:
 candidates:
 
   - config_id: "Llama-3.2-3B-Instruct-Q3_K_M.gguf"
-    model_path: "../models/Llama-3.2-3B-Instruct-Q3_K_M.gguf"
+    model_path: "models/Llama-3.2-3B-Instruct-Q3_K_M.gguf"
     server_binary: "~/research/llama.cpp/build-metal/bin/llama-server"
     n_gpu_layers: 99
     n_ctx: 8192
@@ -48,38 +59,8 @@ candidates:
     extra_args: ["-fa", "1"]
     port: 8080
 
-  - config_id: "Llama-3.2-3B-Instruct-Q4_K_M.gguf"
-    model_path: "../models/Llama-3.2-3B-Instruct-Q4_K_M.gguf"
-    server_binary: "~/research/llama.cpp/build-metal/bin/llama-server"
-    n_gpu_layers: 99
-    n_ctx: 8192
-    temperature: 0.7
-    max_tokens: 512
-    extra_args: ["-fa", "1"]
-    port: 8081
-
-  - config_id: "Llama-3.1-8B-Instruct-Q3_K_M.gguf"
-    model_path: "../models/Llama-3.1-8B-Instruct-Q3_K_M.gguf"
-    server_binary: "~/research/llama.cpp/build-metal/bin/llama-server"
-    n_gpu_layers: 99
-    n_ctx: 8192
-    temperature: 0.7
-    max_tokens: 512
-    extra_args: ["-fa", "1"]
-    port: 8082
-
-  - config_id: "Llama-3.1-8B-Instruct-Q4_K_M.gguf"
-    model_path: "../models/Llama-3.1-8B-Instruct-Q4_K_M.gguf"
-    server_binary: "~/research/llama.cpp/build-metal/bin/llama-server"
-    n_gpu_layers: 99
-    n_ctx: 8192
-    temperature: 0.7
-    max_tokens: 512
-    extra_args: ["-fa", "1"]
-    port: 8083
-
   - config_id: "Qwen3-4B-Instruct-Q3_K_M.gguf"
-    model_path: "../models/Qwen3-4B-Instruct-Q3_K_M.gguf"
+    model_path: "models/Qwen3-4B-Instruct-Q3_K_M.gguf"
     server_binary: "~/research/llama.cpp/build-metal/bin/llama-server"
     n_gpu_layers: 99
     n_ctx: 8192
@@ -88,8 +69,18 @@ candidates:
     extra_args: ["-fa", "1"]
     port: 8084
 
+  - config_id: "Llama-3.2-3B-Instruct-Q4_K_M.gguf"
+    model_path: "models/Llama-3.2-3B-Instruct-Q4_K_M.gguf"
+    server_binary: "~/research/llama.cpp/build-metal/bin/llama-server"
+    n_gpu_layers: 99
+    n_ctx: 8192
+    temperature: 0.7
+    max_tokens: 512
+    extra_args: ["-fa", "1"]
+    port: 8081
+
   - config_id: "Qwen3-4B-Instruct-Q4_K_M.gguf"
-    model_path: "../models/Qwen3-4B-Instruct-Q4_K_M.gguf"
+    model_path: "models/Qwen3-4B-Instruct-Q4_K_M.gguf"
     server_binary: "~/research/llama.cpp/build-metal/bin/llama-server"
     n_gpu_layers: 99
     n_ctx: 8192
@@ -99,7 +90,7 @@ candidates:
     port: 8085
 
   - config_id: "Qwen3-8B-Q3_K_M.gguf"
-    model_path: "../models/Qwen3-8B-Q3_K_M.gguf"
+    model_path: "models/Qwen3-8B-Q3_K_M.gguf"
     server_binary: "~/research/llama.cpp/build-metal/bin/llama-server"
     n_gpu_layers: 99
     n_ctx: 8192
@@ -108,8 +99,18 @@ candidates:
     extra_args: ["-fa", "1", "--reasoning-budget","0"]
     port: 8086
 
+  - config_id: "Llama-3.1-8B-Instruct-Q3_K_M.gguf"
+    model_path: "models/Llama-3.1-8B-Instruct-Q3_K_M.gguf"
+    server_binary: "~/research/llama.cpp/build-metal/bin/llama-server"
+    n_gpu_layers: 99
+    n_ctx: 8192
+    temperature: 0.7
+    max_tokens: 512
+    extra_args: ["-fa", "1"]
+    port: 8082
+
   - config_id: "Qwen3-8B-Q4_K_M.gguf"
-    model_path: "../models/Qwen3-8B-Q4_K_M.gguf"
+    model_path: "models/Qwen3-8B-Q4_K_M.gguf"
     server_binary: "~/research/llama.cpp/build-metal/bin/llama-server"
     n_gpu_layers: 99
     n_ctx: 8192
@@ -117,6 +118,18 @@ candidates:
     max_tokens: 512
     extra_args: ["-fa", "1", "--reasoning-budget","0"]
     port: 8087
+
+  - config_id: "Llama-3.1-8B-Instruct-Q4_K_M.gguf"
+    model_path: "models/Llama-3.1-8B-Instruct-Q4_K_M.gguf"
+    server_binary: "~/research/llama.cpp/build-metal/bin/llama-server"
+    n_gpu_layers: 99
+    n_ctx: 8192
+    temperature: 0.7
+    max_tokens: 512
+    extra_args: ["-fa", "1"]
+    port: 8083
+
+
 
     
 
@@ -136,12 +149,24 @@ judge:
   pricing:                         # USD per 1M tokens - verify against current pricing
     input: 0.30
     output: 2.50
-  dimensions:
+  # Scored items. Each is one judge call, tagged with the Hill dimension it
+  # rolls up into; a dimension's score is the unweighted mean of its items.
+  # Here every dimension has exactly one item, so the two coincide - the schema
+  # supports splitting a dimension into narrower behaviours without a code
+  # change if a future revision calls for it.
+  #
+  # optional: true would let the judge answer N/A for a behaviour that may not
+  # arise in a given conversation; the item is then dropped from that
+  # conversation's dimension average rather than scored 1. No item uses it.
+  items:
     - name: "exploration"
+      dimension: "exploration"
       prompt_file: "data/prompts/judge_exploration.txt"
     - name: "insight"
+      dimension: "insight"
       prompt_file: "data/prompts/judge_insight.txt"
     - name: "action"
+      dimension: "action"
       prompt_file: "data/prompts/judge_action.txt"
 
   

@@ -1,10 +1,15 @@
 """
 Absolute judge scoring.
 
-Scores completed transcripts 1-5 on each dimension of Hill's
-Exploration-Insight-Action framework. One judge call per dimension per
-conversation: a single blended call lets a strong showing on one dimension
-inflate the others.
+Scores completed transcripts 1-5 on each of the narrow behaviours that make up
+Hill's Exploration-Insight-Action dimensions. One judge call per item per
+conversation: a single blended call lets a strong showing on one behaviour
+inflate the others, and scoring narrow behaviours rather than whole dimensions
+gives both more resolution and a more stable composite.
+
+Items are declared in config.yaml, each tagged with the dimension it rolls up
+into. An item marked optional may be answered N/A when the behaviour never
+arose; aggregation drops it from that conversation rather than scoring it 1.
 
 Judgments are written to judgments/{config_id}/{scenario_id}_rep{N}.json and
 the runner is resumable - only records with status "complete" are skipped, so
@@ -23,6 +28,11 @@ from dotenv import load_dotenv
 # Tolerant of markdown noise around the value: "## Score: 4", "## Score\n**4**".
 SCORE_RE = re.compile(r"#+\s*Score\b[^0-9]{0,20}([1-5])", re.IGNORECASE)
 REASONING_RE = re.compile(r"#+\s*Reasoning\s*:?\s*(.+?)(?=#+\s*Score|\Z)", re.IGNORECASE | re.DOTALL)
+
+# Conditional items answer N/A when the behaviour does not arise in a
+# conversation. Matched before the score pattern so "N/A" is never mistaken
+# for a missing score and retried.
+NOT_APPLICABLE_RE = re.compile(r"#+\s*Score\b[^A-Za-z0-9]{0,20}N\s*/?\s*A\b", re.IGNORECASE)
 
 RETRY_SUFFIX = (
     "\n\nYour previous response did not contain a parseable score. "
@@ -75,13 +85,20 @@ def parse_judgment(text: str) -> Tuple[Optional[int], Optional[str]]:
     return score, reasoning
 
 
-def score_dimension(judge: CloudAdapter, template: str, conversation: str,
+def score_item(judge: CloudAdapter, template: str, conversation: str,
                     temperature: float, max_tokens: int, seed: Optional[int],
-                    max_retries: int) -> Dict:
-    """Run one dimension to a parsed score, retrying only on parse failure."""
+                    max_retries: int, optional: bool = False) -> Dict:
+    """Run one item to a parsed score, retrying only on parse failure.
+
+    An optional item may come back N/A when the behaviour never arose in the
+    conversation. That is a resolved answer, not a failure: it is recorded and
+    dropped from the dimension average rather than scored 1, which would
+    penalise a conversation for a behaviour it had no occasion to show.
+    """
     prompt = template.replace("{conversation}", conversation)
     record = {
         "score": None,
+        "not_applicable": False,
         "reasoning": None,
         "attempts": 0,
         "tokens": {"prompt": 0, "completion": 0},
@@ -114,6 +131,11 @@ def score_dimension(judge: CloudAdapter, template: str, conversation: str,
             record["reasoning"] = reasoning
             return record
 
+        if optional and NOT_APPLICABLE_RE.search(result.text or ""):
+            record["not_applicable"] = True
+            record["reasoning"] = reasoning
+            return record
+
         record["raw_response"] = result.text
         prompt = prompt + RETRY_SUFFIX
 
@@ -138,14 +160,14 @@ def is_completed(output_path: str) -> bool:
         return False
 
 
-def judge_transcript(transcript: Dict, judge: CloudAdapter, dimensions: List[Dict],
+def judge_transcript(transcript: Dict, judge: CloudAdapter, items: List[Dict],
                      templates: Dict[str, str], judge_cfg: Dict) -> Dict:
     conversation = render_conversation(transcript["turns"])
 
     scores = {}
-    for dimension in dimensions:
-        name = dimension["name"]
-        scores[name] = score_dimension(
+    for item in items:
+        name = item["name"]
+        record = score_item(
             judge=judge,
             template=templates[name],
             conversation=conversation,
@@ -153,9 +175,14 @@ def judge_transcript(transcript: Dict, judge: CloudAdapter, dimensions: List[Dic
             max_tokens=judge_cfg.get("max_tokens", 1024),
             seed=judge_cfg.get("seed"),
             max_retries=judge_cfg.get("max_retries", 1),
+            optional=item.get("optional", False),
         )
+        # Carried on the record so aggregation can roll items up without
+        # re-reading the config the judgment was produced under.
+        record["dimension"] = item["dimension"]
+        scores[name] = record
 
-    complete = all(s["score"] is not None for s in scores.values())
+    complete = all(s["score"] is not None or s["not_applicable"] for s in scores.values())
 
     return {
         "schema_version": 1,
@@ -174,8 +201,8 @@ def judge_transcript(transcript: Dict, judge: CloudAdapter, dimensions: List[Dic
 
 
 def run_judging(transcripts_dir: str, judge_cfg: Dict):
-    dimensions = judge_cfg["dimensions"]
-    templates = {d["name"]: load_prompt_template(d["prompt_file"]) for d in dimensions}
+    items = judge_cfg["items"]
+    templates = {i["name"]: load_prompt_template(i["prompt_file"]) for i in items}
     output_dir = judge_cfg.get("output_dir", "judgments")
 
     judge = CloudAdapter(
@@ -190,7 +217,7 @@ def run_judging(transcripts_dir: str, judge_cfg: Dict):
         return
 
     print(f"Judging {len(transcripts)} conversation(s) on "
-          f"{len(dimensions)} dimension(s) with {judge_cfg['model']}\n")
+          f"{len(items)} item(s) with {judge_cfg['model']}\n")
 
     completed = skipped = failed = 0
 
@@ -205,13 +232,13 @@ def run_judging(transcripts_dir: str, judge_cfg: Dict):
             continue
 
         print(f"[{i}/{len(transcripts)}] {config_id} / {scenario_id} rep{repetition}")
-        judgment = judge_transcript(transcript, judge, dimensions, templates, judge_cfg)
+        judgment = judge_transcript(transcript, judge, items, templates, judge_cfg)
 
         with open(output_path, "w") as f:
             json.dump(judgment, f, indent=2)
 
         summary = "  ".join(
-            f"{name}={rec['score'] if rec['score'] is not None else 'FAIL'}"
+            f"{name}={rec['score'] if rec['score'] is not None else ('N/A' if rec['not_applicable'] else 'FAIL')}"
             for name, rec in judgment["scores"].items()
         )
         print(f"    {summary}")
@@ -235,11 +262,25 @@ def load_config(config_path: str = "config.yaml") -> Dict:
         return yaml.safe_load(f)
 
 
-def main(config_path: str = "config.yaml"):
-    """Load config and score all completed transcripts."""
+def main(config_path: str = "config.yaml", output_dir: Optional[str] = None,
+         judge_model: Optional[str] = None):
+    """Load config and score all completed transcripts.
+
+    output_dir and judge_model override the configured values, which is how
+    repeated runs for the reliability measurement are kept separate without
+    editing the config between them. Crossing providers still needs base_url
+    and api_key_env changed in the config.
+    """
     load_dotenv()
     cfg = load_config(config_path)
-    run_judging(transcripts_dir=cfg["output_dir"], judge_cfg=cfg["judge"])
+
+    judge_cfg = dict(cfg["judge"])
+    if output_dir:
+        judge_cfg["output_dir"] = output_dir
+    if judge_model:
+        judge_cfg["model"] = judge_model
+
+    run_judging(transcripts_dir=cfg["output_dir"], judge_cfg=judge_cfg)
 
 
 if __name__ == "__main__":

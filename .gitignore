@@ -1,24 +1,32 @@
 __pycache__/
+*.py[cod]
+
 # Environments
 .env
 .venv
-# GGUF models (shared by both stages)
+
+# GGUF models
 /models
 
-# Stage I outputs
-/stage_1/results
-/stage_1/reports
-
-# Stage II outputs
-/stage_2/transcripts
-/stage_2/reports
+# Generated data
+/transcripts
+/transcripts_pilot
+/judgments
+/judgments_run*
+/reports
 
 # Personal notebooks / scratch
-/stage_1/testing
-/stage_2/testing
-/stage_2/adapters/adapter_testing.ipynb
+/testing
+/adapters/adapter_testing.ipynb
 
-/stage_2/upstream
-.DS_Store
+# Inherited ESC-Judge code, kept locally for reference
+/upstream
 
 /CHANGELOG.md
+.DS_Store
+
+
+
+# Paper working files, not part of the framework
+/outline.md
+/figures
