@@ -257,25 +257,13 @@ judgments/                Judge scores (gitignored)
 reports/                  CSV output (gitignored)
 ```
 
-## Design notes
 
-**Absolute rather than pairwise scoring.** Pairwise comparison costs O(n²) in the number of candidates and produces a ranking rather than a measurement. Absolute scoring is linear and yields scores comparable across studies.
-
-**One judge call per item.** Scoring several behaviours in a single call permits halo effects, where a strong showing on one raises the others. Separate calls cost more input tokens, since the transcript is sent once per item, and remove that coupling.
-
-**Judge reliability is measured, not assumed.** Repeated judging of the same conversations gives ICC(1,1) of 0.92 for Insight and Action, and 0.59 for Exploration — the last with three quarters of conversations on a single scale point, meaning that dimension is consistent without discriminating well between candidates. Reported results should carry that figure, and an aggregate across all three dimensions should be read knowing one of them contributes little separation. `reliability.py` reproduces these numbers on any candidate set.
-
-**Blinded judging.** Model identity is stripped from the rendered transcript. Style differences between model sizes remain visible and cannot be removed, which is a limitation of the method rather than an implementation gap.
-
-**Seeker determinism, supporter variance.** The repetition index is passed as the seeker's seed, so candidates sharing a repetition number encounter identical seeker behaviour. The supporter is left unseeded, since variance in the model under test is the quantity being measured.
-
-**Reported uncertainty.** Scenario-to-scenario variance dominates judge sampling variance by roughly a factor of five. Increasing the number of scenarios reduces uncertainty far more than repeated judging of the same conversations, and candidate means separated by less than twice their standard error should not be ranked.
 
 ## Attribution
 
-This project is based on [ESC-Judge](https://github.com/navidmdn/ESC-Judge) by Navid Madani. The evaluation design — persona-grounded simulated help-seekers, judged over Hill's Exploration–Insight–Action dimensions — and the persona set in `data/roles-v1.json` both come from that project. The implementation is independent: no ESC-Judge code is imported. Both projects are Apache 2.0.
+This project was inspired by [ESC-Judge](https://github.com/navidmdn/ESC-Judge) by Navid Madani and adapts two elements of its evaluation approach: persona-grounded simulated help-seekers and transcript evaluation using Hill’s Exploration–Insight–Action framework. The persona definitions in `data/roles-v1.json` were derived from the persona set released with ESC-Judge.
 
-If you use this framework, please also cite the original work:
+When using the adapted personas or evaluation components, please acknowledge ESC-Judge:
 
 > ESC-Judge: A Framework for Comparing Emotional Support Conversational Agents — [navidmdn/ESC-Judge](https://github.com/navidmdn/ESC-Judge)
 
